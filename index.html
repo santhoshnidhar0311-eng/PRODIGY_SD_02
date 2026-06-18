@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AetherGuess — The Ultimate Guessing Game</title>
+  <meta name="description" content="An interactive, premium guessing game built with glassmorphism aesthetics, dynamic sound synthesis, and real-time statistics tracker.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Dynamic Background Particles Canvas -->
+  <canvas id="particles-canvas" class="background-canvas"></canvas>
+  <!-- Confetti Canvas for Victory -->
+  <canvas id="confetti-canvas" class="background-canvas"></canvas>
+
+  <div class="app-container">
+    <!-- Game Card Wrapper -->
+    <main class="game-card" id="game-card">
+      
+      <!-- Top Action Bar -->
+      <header class="card-header">
+        <div class="logo-area">
+          <span class="logo-icon">✨</span>
+          <h1 class="logo-title">AetherGuess</h1>
+        </div>
+        <div class="header-actions">
+          <button id="sound-toggle-btn" class="icon-btn" aria-label="Toggle Sound" title="Toggle Sound">
+            <svg id="sound-icon-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-volume-2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <svg id="sound-icon-off" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-volume-x hidden">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <button id="rules-btn" class="icon-btn" aria-label="Game Info" title="Game Info">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-info">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 1. SCREEN: SETUP -->
+      <section id="screen-setup" class="game-screen active">
+        <div class="screen-intro">
+          <p class="subtitle">PREMIUM NUMBER GUESSING</p>
+          <h2 class="title">Select Difficulty</h2>
+          <p class="description">I will choose a secret number within the selected range. Can you crack the code with the fewest attempts?</p>
+        </div>
+
+        <div class="difficulty-grid">
+          <button class="diff-card active" data-difficulty="easy">
+            <span class="diff-badge badge-easy">Easy</span>
+            <span class="diff-range">1 – 50</span>
+            <span class="diff-desc">Relaxed play</span>
+          </button>
+          <button class="diff-card" data-difficulty="medium">
+            <span class="diff-badge badge-medium">Medium</span>
+            <span class="diff-range">1 – 100</span>
+            <span class="diff-desc">Standard challenge</span>
+          </button>
+          <button class="diff-card" data-difficulty="hard">
+            <span class="diff-badge badge-hard">Hard</span>
+            <span class="diff-range">1 – 250</span>
+            <span class="diff-desc">Expert level</span>
+          </button>
+          <button class="diff-card" data-difficulty="custom" id="custom-diff-card">
+            <span class="diff-badge badge-custom">Custom</span>
+            <span class="diff-range" id="custom-range-text">Custom</span>
+            <span class="diff-desc">Define your own limits</span>
+          </button>
+        </div>
+
+        <!-- Custom Range Form (Hidden by default, shown when custom difficulty active) -->
+        <div id="custom-range-form" class="custom-range-form hidden">
+          <div class="input-row">
+            <div class="input-group">
+              <label for="custom-min">Min Value</label>
+              <input type="number" id="custom-min" value="1" min="1" max="9999">
+            </div>
+            <div class="input-group">
+              <label for="custom-max">Max Value</label>
+              <input type="number" id="custom-max" value="1000" min="2" max="10000">
+            </div>
+          </div>
+        </div>
+
+        <button id="start-game-btn" class="primary-btn pulse-glow">
+          <span>Start Decoding</span>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="btn-arrow">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </section>
+
+      <!-- 2. SCREEN: PLAYING -->
+      <section id="screen-game" class="game-screen hidden">
+        <div class="game-info-bar">
+          <div class="stat-pill">
+            <span class="pill-label">Attempts</span>
+            <span id="attempt-counter" class="pill-val">0</span>
+          </div>
+          <div class="stat-pill">
+            <span class="pill-label">Target Range</span>
+            <span id="target-range-display" class="pill-val">1 – 100</span>
+          </div>
+        </div>
+
+        <!-- Dynamic Feedback Display -->
+        <div class="feedback-display" id="feedback-display">
+          <div class="feedback-pulse-ring"></div>
+          <div class="feedback-inner">
+            <span id="feedback-icon" class="feedback-icon">🔮</span>
+            <p id="feedback-text" class="feedback-text">Ready for your first guess...</p>
+          </div>
+        </div>
+
+        <!-- Guess Form -->
+        <form id="guess-form" class="guess-form" novalidate>
+          <div class="guess-input-container">
+            <input type="number" id="guess-input" placeholder="Type guess..." required autocomplete="off" autofocus>
+            <button type="submit" id="submit-guess-btn" class="guess-submit-btn" aria-label="Submit Guess">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </div>
+        </form>
+
+        <!-- Previous Guesses List -->
+        <div class="history-section">
+          <h3 class="history-title">Guess History</h3>
+          <div id="guess-history" class="history-list">
+            <span class="history-placeholder">No attempts made yet</span>
+          </div>
+        </div>
+
+        <div class="game-controls-footer">
+          <button id="give-up-btn" class="text-btn">Give Up</button>
+        </div>
+      </section>
+
+      <!-- 3. SCREEN: WIN / SUCCESS -->
+      <section id="screen-win" class="game-screen hidden">
+        <div class="win-graphics">
+          <div class="trophy-wrapper">
+            <span class="trophy-icon">🏆</span>
+            <div class="trophy-glow"></div>
+          </div>
+        </div>
+
+        <div class="screen-intro">
+          <p class="subtitle text-success">TARGET DECODED</p>
+          <h2 class="title">Spectacular Job!</h2>
+          <p class="description">You guessed the secret number correctly.</p>
+        </div>
+
+        <div class="win-stats-container">
+          <div class="win-stat-card">
+            <span class="win-stat-title">Secret Number</span>
+            <span id="win-target-num" class="win-stat-value text-accent">72</span>
+          </div>
+          <div class="win-stat-card">
+            <span class="win-stat-title">Attempts Taken</span>
+            <span id="win-attempts" class="win-stat-value text-primary">6</span>
+          </div>
+          <div class="win-stat-card">
+            <span class="win-stat-title">Time Elapsed</span>
+            <span id="win-time" class="win-stat-value">24s</span>
+          </div>
+        </div>
+
+        <button id="play-again-btn" class="primary-btn pulse-glow">
+          <span>Play Again</span>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="btn-arrow">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+          </svg>
+        </button>
+      </section>
+
+      <!-- Local Leaderboard / Stats Panel -->
+      <footer class="stats-panel-footer">
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-number" id="stats-best">--</span>
+            <span class="stat-desc">Best Attempts</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-number" id="stats-games">0</span>
+            <span class="stat-desc">Games Won</span>
+          </div>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- Rules Dialog Modal -->
+  <dialog id="rules-modal" class="custom-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>How To Play</h2>
+        <button id="close-rules-btn" class="close-btn" aria-label="Close Rules">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>AetherGuess is an intellectual numbers puzzle. Here are the rules:</p>
+        <ol>
+          <li>Select a level or create a <strong>Custom</strong> range of numbers.</li>
+          <li>We will pick a secret integer in that range.</li>
+          <li>Type a guess and hit enter. The game tells you if you are:
+            <ul>
+              <li><strong style="color: var(--color-error)">Too High</strong>: Your guess is higher than the target.</li>
+              <li><strong style="color: var(--color-info)">Too Low</strong>: Your guess is lower than the target.</li>
+            </ul>
+          </li>
+          <li>The game tracks your overall stats. Keep practicing to minimize your guess count!</li>
+        </ol>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- JS Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
